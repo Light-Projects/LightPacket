@@ -5,7 +5,6 @@
 from LightPacket.Layers.Mac import MacAddress
 from LightPacket.Logger.LightLogger import Logger, ErrorCode
 from LightPacket.BaseLayer import BaseLayer
-from LightPacket.Layers.register import registry
 from typing import Union
 import struct
 from LightPacket.Decoration.Colors import BOLD, RESET, CYAN, BLUE, PURPLE
@@ -168,7 +167,7 @@ class SLLv1Parser:
 
         if len(payload) > 0 and payload != b'':
             from LightPacket.Layers.register import registry
-            custom = registry.get_parser('ethertype', proto)
+            custom = registry.get_parser('SLLv1', proto=proto) or registry.get_parser('ethertype', proto)
             if custom:
                 return custom['parser'](payload, verbose=verbose)
 
@@ -343,7 +342,7 @@ class SLLv2Parser:
 
         if len(payload) > 0 and payload != b'':
             from LightPacket.Layers.register import registry
-            custom = registry.get_parser('ethertype', proto)
+            custom = registry.get_parser('SLLv2', proto=proto) or registry.get_parser('ethertype', proto)
             if custom:
                 return custom['parser'](payload, verbose=verbose)
 

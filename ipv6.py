@@ -61,11 +61,16 @@ class IPv6(BaseLayer):
             if isinstance(self.payload, IPv6ExtHeader):
                 self.next_header = self.payload.type
             else:
-                self.next_header = {
-                    'UDP':    PROTO_UDP,
-                    'TCP':    PROTO_TCP,
-                    'UDPLite': PROTO_UDP_LITE
-                }.get(layer, 0)
+                from LightPacket.Layers.register import registry
+                binding = registry.get_binding_fields('IPv6', layer)
+                if binding and ('next_header' in binding or 'proto' in binding):
+                    self.next_header = binding.get('next_header', binding.get('proto'))
+                else:
+                    self.next_header = {
+                        'UDP':    PROTO_UDP,
+                        'TCP':    PROTO_TCP,
+                        'UDPLite': PROTO_UDP_LITE
+                    }.get(layer, 0)
 
         src = self.src
         if src is None:
@@ -260,6 +265,11 @@ class IPv6Parser:
             if current_type == PROTO_UDP_LITE:
                 from LightPacket.udp import UDPLiteParser
                 return ip / UDPLiteParser.load_as_udplite_layer(payload, verbose=verbose)
+
+            from LightPacket.Layers.register import registry
+            custom = registry.get_parser('IPv6', proto=current_type) or registry.get_parser('IPv6', next_header=current_type)
+            if custom:
+                return result / custom['parser'](payload, verbose=verbose)
 
             from LightPacket.Raw import RawParser
             return result / RawParser.load_as_Raw_layer(payload, verbose=verbose)

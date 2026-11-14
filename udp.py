@@ -138,6 +138,16 @@ class UDPParser:
                 if dport == 4789 or sport == 4789 and len(payload) > 8:
                     from LightPacket.Vlan import VXLANParser
                     return udp / VXLANParser.load_as_vxlan_layer(payload, verbose=verbose, p=p)
+
+            from LightPacket.Layers.register import registry
+            custom = (
+                registry.get_parser('UDP', dport=dport)
+                or registry.get_parser('UDP', sport=sport)
+                or registry.get_parser('UDP', dport=dport, sport=sport)
+            )
+            if custom:
+                return udp / custom['parser'](payload, verbose=verbose)
+
             from LightPacket.Raw import RawParser
             return udp / RawParser.load_as_Raw_layer(payload, verbose=verbose)
 

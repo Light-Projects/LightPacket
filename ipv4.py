@@ -223,12 +223,17 @@ class IPv4(BaseLayer):
     def build(self) -> bytes:
         layer = self.payload.__class__.__name__
         if self.proto is None:
-            self.proto = {
-                'UDP':  PROTO_UDP,
-                'TCP':  PROTO_TCP,
-                'ICMP': PROTO_ICMP,
-                'UDPLite': PROTO_UDP_LITE,
-            }.get(layer, 0)
+            from LightPacket.Layers.register import registry
+            binding = registry.get_binding_fields('IPv4', layer)
+            if binding and 'proto' in binding:
+                self.proto = binding['proto']
+            else:
+                self.proto = {
+                    'UDP':  PROTO_UDP,
+                    'TCP':  PROTO_TCP,
+                    'ICMP': PROTO_ICMP,
+                    'UDPLite': PROTO_UDP_LITE,
+                }.get(layer, 0)
 
         options_bytes = self.options.build()
         if self.ihl == 0:
@@ -450,6 +455,11 @@ class IPv4Parser:
             if proto == PROTO_ICMP:
                 from LightPacket.icmp import ICMPParser
                 return ip / ICMPParser.load_as_icmp_layer(payload, verbose=verbose)
+
+            from LightPacket.Layers.register import registry
+            custom = registry.get_parser('IPv4', proto=proto)
+            if custom:
+                return ip / custom['parser'](payload, verbose=verbose)
 
             from LightPacket.Raw import RawParser
             return ip / RawParser.load_as_Raw_layer(payload, verbose=verbose)

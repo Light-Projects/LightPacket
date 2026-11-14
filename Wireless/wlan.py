@@ -618,7 +618,7 @@ class WiFiParser:
         if len(data) > offset:
             extra = data[offset:]
             if extra:
-                custom = registry.get_parser('wifi_subtype', subtype)
+                custom = registry.get_parser('WiFi', subtype=subtype) or registry.get_parser('wifi_subtype', subtype)
                 if custom:
                     raw_layer = custom['parser'](extra, verbose=verbose)
                     return wifi / raw_layer

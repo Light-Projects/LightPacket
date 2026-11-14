@@ -43,6 +43,17 @@ class BaseLayer:
                 last.payload = payload
             else:
                 self.payload = payload
+
+            try:
+                from LightPacket.Layers.register import registry
+                fields = registry.get_binding_fields(self.__class__.__name__, payload.__class__.__name__)
+                if fields:
+                    for field_name, field_val in fields.items():
+                        if hasattr(self, field_name) and getattr(self, field_name) is None:
+                            setattr(self, field_name, field_val)
+            except Exception:
+                pass
+
         elif isinstance(payload, bytes):
             from LightPacket.Raw import Raw
             if self.payload is not None:

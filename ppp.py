@@ -115,7 +115,7 @@ class PPPParser:
         )
 
         if len(payload) > 0:
-            custom = registry.get_parser('ppp_proto', proto)
+            custom = registry.get_parser('PPP', proto=proto) or registry.get_parser('ppp_proto', proto)
             if custom:
                 return llc /  custom['parser'](payload, verbose=verbose)
             elif proto == v4:
@@ -215,7 +215,8 @@ class PPP2bParser:
         )
 
         if len(payload) > 0:
-            custom = registry.get_parser('ppp_proto', proto)
+            proto_val = proto[0] if isinstance(proto, tuple) else proto
+            custom = registry.get_parser('PPP2b', proto=proto_val) or registry.get_parser('ppp_proto', proto_val)
             if custom:
                 return llc / custom['parser'](payload, verbose=verbose)
             elif proto[0] == v4:
@@ -340,9 +341,8 @@ class PPPoEParser:
             if code == 0 and ssid != 0:
                 prelayer = PPP2bParser.load_as_ppp2b_layer(payload, verbose=verbose)
             else:
-                from .Detect_layer import DetectLayer
-                d = DetectLayer()
-                prelayer = d.start(payload, previous_layer="PPP",verbose=verbose)
+                from LightPacket.Raw import RawParser
+                prelayer = RawParser.load_as_Raw_layer(payload, verbose=verbose)
 
             return llc / prelayer
 

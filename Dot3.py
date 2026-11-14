@@ -176,7 +176,7 @@ class Dot3Parser:
             if len(payload) > 0:
                 if len(payload) >= 3:
                     try:
-                        from .LLC import LLCParser
+                        from LightPacket.LLC import LLCParser
                         prelayer = LLCParser.load_as_llc_layer(payload,Alr=1,verbose=verbose, p=p)
                         return dot3 / prelayer
                     except Exception:

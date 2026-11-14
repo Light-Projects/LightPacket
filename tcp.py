@@ -354,6 +354,15 @@ class TCPParser:
                     print(f'      {BLUE}- {opt!r} {RESET}')
 
         if len(payload) > 0 and Alr != 1 and payload != b'':
+            from LightPacket.Layers.register import registry
+            custom = (
+                registry.get_parser('TCP', dport=dport)
+                or registry.get_parser('TCP', sport=sport)
+                or registry.get_parser('TCP', dport=dport, sport=sport)
+            )
+            if custom:
+                return tcp / custom['parser'](payload, verbose=verbose)
+
             from LightPacket.Raw import RawParser
             return tcp / RawParser.load_as_Raw_layer(payload, verbose=verbose)
 

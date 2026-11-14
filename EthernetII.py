@@ -68,6 +68,13 @@ class Ethernet(BaseLayer):
             )
 
     def check_layers_fromvar(self,var):
+        # Check custom bindings first
+        binding = registry.get_binding_fields('Ethernet', var)
+        if binding and 'ethertype' in binding:
+            return binding['ethertype']
+        elif binding and 'proto' in binding:
+            return binding['proto']
+
         if var == 'ARP':
             return ARP_var
         elif var == 'PPPoE':
@@ -236,7 +243,7 @@ class EthernetParser:
     @staticmethod
     def _parse_payload(ethertype, payload, verbose, p):
 
-        custom = registry.get_parser('ethertype', ethertype)
+        custom = registry.get_parser('Ethernet', ethertype=ethertype) or registry.get_parser('ethertype', ethertype)
         if custom:
             return custom['parser'](payload, verbose=verbose)
 

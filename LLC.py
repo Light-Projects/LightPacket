@@ -112,7 +112,7 @@ class LLCParser:
         )
 
         if len(payload) > 0:
-            custom = registry.get_parser('dsap_ssap', (dsap, ssap))
+            custom = registry.get_parser('LLC', dsap_ssap=(dsap, ssap)) or registry.get_parser('LLC', dsap=dsap, ssap=ssap) or registry.get_parser('dsap_ssap', (dsap, ssap))
             if custom:
                 try:
                     prelayer = custom['parser'](payload, verbose=verbose)
