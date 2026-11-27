@@ -1,0 +1,40 @@
+name: LightPacket Testing Action
+
+on:
+  push: 
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./tests/
+        
+    strategy:
+      matrix:
+        python-versions: [3.12]
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version:  ${{ matrix.python-versions }}
+
+      - name: Set up pytest
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest
+          
+      - name: Set up libpcap 
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpcap-dev
+
+      - name: 
+        run: |
+          python -m pytest
+          
+        
