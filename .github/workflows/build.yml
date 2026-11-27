@@ -33,8 +33,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libpcap-dev
 
-      - name: 
+      - name: Run pytest
         run: |
-          python -m pytest
+          sudo python -m pytest
           
         
